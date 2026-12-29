@@ -219,6 +219,74 @@ class AllowlistConfig:
     forbidden_content_type: str = "text/plain; charset=utf-8"
 
 
+@dataclass(frozen=True)
+class EscalationRule:
+    """Maps a probe pattern & risk severity to a passive defensive action."""
+
+    name: str
+    severity: str  # "low" | "medium" | "high" | "critical"
+    path_patterns: Tuple[str, ...]
+    #: Action: "block_403" | "maze" | "maze_drip" | "decoy_canary" | "ai_deterrent"
+    action: str
+
+
+DEFAULT_ESCALATION_RULES: Tuple[EscalationRule, ...] = (
+    EscalationRule(
+        name="api_key_enumeration",
+        severity="medium",
+        path_patterns=(
+            "/api/keys",
+            "/api/tokens",
+            "/api/v1/keys",
+            "/api/v1/tokens",
+            "/api/v1/secrets",
+            "/api/admin",
+            "/api/internal",
+        ),
+        action="maze",
+    ),
+    EscalationRule(
+        name="credential_file_harvest",
+        severity="high",
+        path_patterns=(
+            "/.env",
+            "/.env.local",
+            "/.env.production",
+            "/.aws/credentials",
+            "/.git/config",
+            "/secrets.json",
+            "/wp-config.php",
+            "/credentials.csv",
+        ),
+        action="decoy_canary",
+    ),
+    EscalationRule(
+        name="admin_surface_scan",
+        severity="medium",
+        path_patterns=(
+            "/wp-admin",
+            "/phpmyadmin",
+            "/adminer",
+            "/manager/html",
+            "/actuator",
+        ),
+        action="maze_drip",
+    ),
+)
+
+
+@dataclass
+class EscalationConfig:
+    """Tiered, severity-based chaining of passive defensive responses."""
+
+    enabled: bool = False
+    rules: Tuple[EscalationRule, ...] = DEFAULT_ESCALATION_RULES
+    #: Step repeat-offending IPs up to slower passive responses (maze -> maze_drip) automatically.
+    progressive_ip_escalation: bool = True
+    #: Number of hits from the same IP before stepping from instant maze into slow-drip maze.
+    drip_escalation_hits: int = 2
+
+
 @dataclass
 class ReportConfig:
     """Optional built-in HTTP endpoint for viewing live Tarpit Reports."""
@@ -241,6 +309,7 @@ class PitchTrapConfig:
     canary: CanaryConfig = field(default_factory=CanaryConfig)
     ai_deterrent: AIDeterrentConfig = field(default_factory=AIDeterrentConfig)
     allowlist: AllowlistConfig = field(default_factory=AllowlistConfig)
+    escalation: EscalationConfig = field(default_factory=EscalationConfig)
     report: ReportConfig = field(default_factory=ReportConfig)
 
     #: IPs that are NEVER trapped (e.g. office VPN, internal health checks).
@@ -273,6 +342,16 @@ class PitchTrapConfig:
         cfg.zip_bomb.max_uncompressed_bytes = PETABYTE
         cfg.drip.max_duration_seconds = 180.0
         cfg.drip.max_delay_ms = 8000.0
+        return cfg
+
+    @classmethod
+    def tiered(cls, secret_key: Optional[str] = None) -> "PitchTrapConfig":
+        """Tiered severity preset: chains passive defenses by probe risk (API enum -> maze, .env -> live canary decoy, repeat -> slow drip)."""
+        cfg = cls.passive_canary(secret_key=secret_key)
+        cfg.drip.enabled = True
+        cfg.drip.drip_maze_responses = False
+        cfg.canary.trip_response_mode = "drip"
+        cfg.escalation.enabled = True
         return cfg
 
     @classmethod

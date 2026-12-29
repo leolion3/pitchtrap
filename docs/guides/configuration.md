@@ -7,6 +7,7 @@ PitchTrap ships with three curated presets plus granular dataclass configuration
 | Preset | Zip Bomb | The Drip | Infinite Maze | Canary Keys | AI Deterrent | Best For |
 |---|---|---|---|---|---|---|
 | `PitchTrapConfig.balanced()` | 10 GB cap | 250ms–4s, 60s max | Enabled | Enabled | Enabled | Most FastAPI & Flask production apps |
+| `PitchTrapConfig.tiered()` | Disabled | Escalated on repeat | Tiered (`MEDIUM`) | Tiered (`HIGH` / `CRITICAL`) | Enabled | Risk-tiered passive chaining without decompression bombs |
 | `PitchTrapConfig.petabyte()` | **1 PB cap** | 250ms–8s, 180s max | Enabled | Enabled | Enabled | High-intensity ASGI deployments behind Nginx |
 | `PitchTrapConfig.passive_canary()` | Disabled | Disabled | Enabled | Enabled (`401`) | Enabled | Conservative enterprise APIs & WSGI apps with tight thread pools |
 
@@ -59,7 +60,7 @@ config.ai_deterrent.serve_llms_txt = True
 config.ai_deterrent.serve_robots_txt = True
 
 # Strict Route & Method Allowlist (blocks or mazes all unlisted/nonexistent paths)
-from pitchtrap import AllowlistConfig
+from pitchtrap import AllowlistConfig, EscalationConfig, EscalationRule
 config.allowlist = AllowlistConfig(
     enabled=True,
     allowed_routes={
@@ -69,6 +70,17 @@ config.allowlist = AllowlistConfig(
     unmatched_action="block_403",  # "block_403" | "maze" | "drip"
     forbidden_status=403,
     forbidden_body="Forbidden",
+)
+
+# Severity-Based Tiered Chaining (escalates passive defenses by probe risk & repeat IP hits)
+config.escalation = EscalationConfig(
+    enabled=True,
+    progressive_ip_escalation=True,
+    drip_escalation_hits=2,
+    rules=(
+        EscalationRule("api_key_enum", "medium", ("/api/v1/keys", "/api/tokens"), "maze"),
+        EscalationRule("secret_harvest", "high", ("/.env", "/.aws/credentials"), "decoy_canary"),
+    ),
 )
 
 # Protected Tarpit Report Endpoint

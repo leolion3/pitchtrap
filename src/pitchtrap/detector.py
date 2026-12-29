@@ -6,7 +6,7 @@ import hashlib
 from typing import Tuple
 
 from .config import PitchTrapConfig
-from .models import RequestContext, TrapDecision, TrapType
+from .models import RequestContext, Severity, TrapDecision, TrapType
 from .storage import BaseStore
 from .traps.canary import CanaryVault
 
@@ -122,9 +122,16 @@ class RequestClassifier:
                 return TrapDecision(
                     TrapType.CANARY_TRIP,
                     reason="stolen_canary_credential",
+                    severity=Severity.CRITICAL,
                     matched_canaries=matched,
                     drip_enabled=self._cfg.drip.enabled and self._cfg.canary.trip_response_mode == "drip",
                 )
+
+        # 3b. Tiered Severity-Based Chaining (when EscalationConfig is enabled)
+        if self._cfg.escalation.enabled:
+            tiered_decision = self._match_escalation_rules(ctx, path, path_lower)
+            if tiered_decision is not None:
+                return tiered_decision
 
         # 4. Trap 5: AI Agent Deterrent (/llms.txt, optional /robots.txt, or global AI agent intercept)
         if self._cfg.ai_deterrent.enabled:
@@ -222,3 +229,67 @@ class RequestClassifier:
                 )
 
         return TrapDecision(TrapType.PASSTHROUGH, reason="legitimate_route")
+
+    def _match_escalation_rules(
+        self,
+        ctx: RequestContext,
+        path: str,
+        path_lower: str,
+    ) -> TrapDecision | None:
+        prior_hits = self._store.get_ip_hits(ctx.client_ip)
+        step_up_drip = (
+            self._cfg.escalation.progressive_ip_escalation
+            and self._cfg.drip.enabled
+            and prior_hits >= self._cfg.escalation.drip_escalation_hits
+        )
+
+        for rule in self._cfg.escalation.rules:
+            if not any(_path_matches_prefix(path_lower, pat) for pat in rule.path_patterns):
+                continue
+
+            try:
+                sev = Severity(rule.severity.lower())
+            except ValueError:
+                sev = Severity.MEDIUM
+
+            depth = max(1, _maze_depth(path, self._cfg.maze.prefixes))
+            act = rule.action.lower()
+
+            if act == "decoy_canary":
+                return TrapDecision(
+                    TrapType.DECOY_FILE,
+                    reason=f"tier:{rule.name}",
+                    severity=sev,
+                    maze_depth=depth,
+                    drip_enabled=step_up_drip,
+                )
+            if act == "maze_drip":
+                return TrapDecision(
+                    TrapType.MAZE,
+                    reason=f"tier:{rule.name}",
+                    severity=sev,
+                    maze_depth=depth,
+                    drip_enabled=self._cfg.drip.enabled,
+                )
+            if act == "maze":
+                return TrapDecision(
+                    TrapType.MAZE,
+                    reason=f"tier:{rule.name}",
+                    severity=sev,
+                    maze_depth=depth,
+                    drip_enabled=step_up_drip,
+                )
+            if act == "ai_deterrent":
+                return TrapDecision(
+                    TrapType.AI_DETERRENT,
+                    reason=f"tier:{rule.name}",
+                    severity=sev,
+                    maze_depth=depth,
+                )
+            if act == "block_403":
+                return TrapDecision(
+                    TrapType.BLOCKED_403,
+                    reason=f"tier:{rule.name}",
+                    severity=sev,
+                )
+        return None

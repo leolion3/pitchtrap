@@ -12,6 +12,15 @@ def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
+class Severity(str, Enum):
+    """Risk tier assigned to an inbound probe for tiered defensive chaining."""
+
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    CRITICAL = "critical"
+
+
 class TrapType(str, Enum):
     """Classification of how PitchTrap handles an incoming HTTP request."""
 
@@ -134,6 +143,7 @@ class TrapEvent:
     virtual_bytes: int = 0
     wire_bytes: int = 0
     seconds_wasted: float = 0.0
+    severity: Optional[Severity] = None
     details: Dict[str, Any] = field(default_factory=dict)
 
 
@@ -143,6 +153,7 @@ class TrapDecision:
 
     trap_type: TrapType
     reason: str = ""
+    severity: Optional[Severity] = None
     maze_depth: int = 0
     matched_canaries: List[tuple[CanaryRecord, str]] = field(default_factory=list)
     drip_enabled: bool = False

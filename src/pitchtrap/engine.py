@@ -243,6 +243,7 @@ class PitchTrapEngine:
                     client_ip=ctx.client_ip,
                     path=ctx.normalized_path,
                     user_agent=ctx.user_agent,
+                    severity=decision.severity,
                     details={"matched_count": len(decision.matched_canaries)},
                 )
             )
@@ -292,6 +293,7 @@ class PitchTrapEngine:
                     user_agent=ctx.user_agent,
                     virtual_bytes=len(body),
                     wire_bytes=len(body),
+                    severity=decision.severity,
                     details={"method": ctx.method, "reason": decision.reason},
                 )
             )
@@ -397,6 +399,7 @@ class PitchTrapEngine:
                     path=ctx.normalized_path,
                     user_agent=ctx.user_agent,
                     maze_depth=decision.maze_depth,
+                    severity=decision.severity,
                 )
             )
             if decision.drip_enabled:
@@ -424,6 +427,7 @@ class PitchTrapEngine:
                 path=ctx.normalized_path,
                 user_agent=ctx.user_agent,
                 maze_depth=max(1, decision.maze_depth),
+                severity=decision.severity,
             )
         )
         if decision.drip_enabled:

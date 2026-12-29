@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Tuple
 
 from fastapi import FastAPI, Request
 
-from pitchtrap import AllowlistConfig, PitchTrap, PitchTrapConfig, ReportConfig
+from pitchtrap import AllowlistConfig, PitchTrap, PitchTrapConfig, ReportConfig, Severity
 
 
 async def call_asgi(
@@ -222,6 +222,55 @@ class TestFastAPIIntegration(unittest.TestCase):
             st_m, _, body_m = await call_asgi(app_maze, "GET", "/random/nonexistent")
             self.assertEqual(st_m, 200)
             self.assertIn(b"Index of /random/nonexistent/", body_m)
+
+        asyncio.run(_run())
+
+    def test_tiered_severity_chaining_escalates_by_probe_risk(self) -> None:
+        async def _run() -> None:
+            app_tiered = FastAPI()
+            cfg = PitchTrapConfig.tiered(secret_key="tiered-secret")
+            cfg.drip.base_delay_ms = 0.0
+            cfg.drip.max_delay_ms = 0.0
+            cfg.drip.chunk_size = 64
+            cfg.escalation.drip_escalation_hits = 2
+            trap_t = PitchTrap(app_tiered, config=cfg)
+
+            seen_events: List[Any] = []
+            trap_t.on_trap_event(seen_events.append)
+
+            # 1. API key enumeration -> MEDIUM severity -> routed into deterministic Maze
+            st1, _, b1 = await call_asgi(app_tiered, "GET", "/api/v1/keys", client_ip="198.51.100.90")
+            self.assertEqual(st1, 200)
+            self.assertIn(b"Index of /api/v1/keys/", b1)
+            self.assertEqual(seen_events[-1].severity, Severity.MEDIUM)
+
+            # 2. Secret file harvest (/.env) -> HIGH severity -> live canary decoy file
+            st2, _, b2 = await call_asgi(app_tiered, "GET", "/.env", client_ip="198.51.100.90")
+            self.assertEqual(st2, 200)
+            self.assertIn(b"INTERNAL_API_KEY=pt_live_", b2)
+            self.assertEqual(seen_events[-1].severity, Severity.HIGH)
+
+            # Extract stolen canary key
+            stolen = ""
+            for line in b2.decode("utf-8").splitlines():
+                if line.startswith("INTERNAL_API_KEY="):
+                    stolen = line.split("=", 1)[1].strip()
+
+            # 3. Repeat probe from same IP (prior_hits >= 2) automatically steps up to DRIP maze
+            st3, _, _ = await call_asgi(app_tiered, "GET", "/api/v1/tokens", client_ip="198.51.100.90")
+            self.assertEqual(st3, 200)
+            self.assertEqual(seen_events[-1].trap_type.value, "drip")
+
+            # 4. Returning stolen canary key -> CRITICAL severity -> throttled 401 + attribution
+            st4, _, _ = await call_asgi(
+                app_tiered,
+                "GET",
+                "/api/v1/orders",
+                headers={"authorization": f"Bearer {stolen}"},
+                client_ip="203.0.113.99",
+            )
+            self.assertEqual(st4, 401)
+            self.assertEqual(seen_events[-1].severity, Severity.CRITICAL)
 
         asyncio.run(_run())
 
