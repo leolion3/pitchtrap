@@ -1,0 +1,70 @@
+/* PitchTrap Obsidian & Molten Amber Theme Overrides */
+
+[data-md-color-scheme="slate"] {
+  --md-default-bg-color: #0b0e14;
+  --md-default-bg-color--light: #111622;
+  --md-code-bg-color: #131926;
+  --md-primary-fg-color: #090c11;
+  --md-accent-fg-color: #f59e0b;
+  --md-typeset-a-color: #fbbf24;
+}
+
+.md-header {
+  border-bottom: 1px solid rgba(245, 158, 11, 0.22);
+}
+
+.md-tabs {
+  background-color: #0e131d;
+  border-bottom: 1px solid rgba(245, 158, 11, 0.14);
+}
+
+.pt-hero {
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.pt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.pt-card {
+  background: rgba(17, 24, 39, 0.72);
+  border: 1px solid rgba(245, 158, 11, 0.22);
+  border-top: 3px solid #f59e0b;
+  border-radius: 10px;
+  padding: 1.1rem 1.2rem;
+}
+
+[data-md-color-scheme="default"] .pt-card {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  border-top-color: #d97706;
+}
+
+.pt-card h3 {
+  margin-top: 0 !important;
+  font-size: 0.98rem;
+  letter-spacing: 0.02em;
+}
+
+.pt-badge {
+  display: inline-block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  margin-bottom: 0.5rem;
+}
+
+[data-md-color-scheme="default"] .pt-badge {
+  color: #b45309;
+}

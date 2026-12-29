@@ -1,0 +1,77 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pitchtrap"
+version = "0.1.0"
+description = "Active HTTP deception & defensive bot-tarpit middleware for FastAPI and Flask — streaming decompression bombs, byte-by-byte drip tarpits, deterministic infinite mazes, live canary credentials, and AI agent deterrents."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [
+    { name = "Leonard Haddad", email = "haddad@isratech.software" },
+]
+maintainers = [
+    { name = "IsraTech e.K.", email = "haddad@isratech.software" },
+]
+keywords = [
+    "security",
+    "tarpit",
+    "honeypot",
+    "deception",
+    "canary",
+    "fastapi",
+    "flask",
+    "asgi",
+    "wsgi",
+    "bot-mitigation",
+    "cybersecurity",
+    "zip-bomb",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Internet :: WWW/HTTP :: WSGI :: Middleware",
+    "Topic :: Security",
+    "Framework :: FastAPI",
+    "Framework :: Flask",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+fastapi = ["fastapi>=0.100.0", "starlette>=0.27.0"]
+flask = ["flask>=2.3.0", "werkzeug>=2.3.0"]
+all = ["fastapi>=0.100.0", "starlette>=0.27.0", "flask>=2.3.0", "werkzeug>=2.3.0"]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.23", "httpx>=0.27", "ruff>=0.6", "mypy>=1.11"]
+docs = ["mkdocs>=1.6", "mkdocs-material>=9.5", "pymdown-extensions>=10.8"]
+
+[project.urls]
+Homepage = "https://github.com/IsraTech-Software/pitchtrap"
+Documentation = "https://isratech-software.github.io/pitchtrap/"
+Repository = "https://github.com/IsraTech-Software/pitchtrap"
+Issues = "https://github.com/IsraTech-Software/pitchtrap/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+pitchtrap = ["py.typed"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

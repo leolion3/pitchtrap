@@ -1,0 +1,88 @@
+site_name: PitchTrap
+site_description: Active HTTP Deception & Defensive Bot-Tarpit Framework for FastAPI and Flask.
+site_author: IsraTech e.K. (Leonard Haddad)
+site_url: https://isratech-software.github.io/pitchtrap/
+repo_url: https://github.com/IsraTech-Software/pitchtrap
+repo_name: IsraTech-Software/pitchtrap
+
+theme:
+  name: material
+  logo: assets/logo.svg
+  favicon: assets/favicon.svg
+  font:
+    text: Inter
+    code: JetBrains Mono
+  palette:
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: black
+      accent: amber
+      toggle:
+        icon: material/brightness-7
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: black
+      accent: amber
+      toggle:
+        icon: material/brightness-4
+        name: Switch to dark mode
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - content.tabs.link
+    - search.suggest
+    - search.highlight
+
+extra_css:
+  - stylesheets/extra.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+  - toc:
+      permalink: true
+
+nav:
+  - Home: index.md
+  - Getting Started:
+      - Installation: getting-started/installation.md
+      - FastAPI Quickstart: getting-started/quickstart-fastapi.md
+      - Flask Quickstart: getting-started/quickstart-flask.md
+  - The Five Traps:
+      - "1. Streaming Zip Bomb": traps/zip-bomb.md
+      - "2. The Drip Tarpit": traps/drip-tarpit.md
+      - "3. Infinite Maze & Decoys": traps/infinite-maze.md
+      - "4. Live Canary Keys": traps/canary-keys.md
+      - "5. AI Agent Deterrent": traps/ai-deterrent.md
+  - Guides:
+      - Configuration & Presets: guides/configuration.md
+      - Safety, Guardrails & Ethics: guides/safety-and-ethics.md
+      - Tarpit Reports & Telemetry: guides/tarpit-reports.md
+  - API Reference: reference/api.md
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/IsraTech-Software/pitchtrap
+    - icon: fontawesome/solid/globe
+      link: https://isratech.software
+copyright: Copyright &copy; 2026 IsraTech e.K. — MIT License

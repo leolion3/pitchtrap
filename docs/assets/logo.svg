@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="amberGrad" x1="16" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="55%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#DC2626"/>
+    </linearGradient>
+    <linearGradient id="pitBg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#07090E"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#pitBg)" stroke="url(#amberGrad)" stroke-width="4"/>
+  <!-- Outer hexagonal trap funnel -->
+  <path d="M28 34 L100 34 L82 68 L74 96 L54 96 L46 68 Z" fill="none" stroke="url(#amberGrad)" stroke-width="5.5" stroke-linejoin="round"/>
+  <!-- Concentric tar ripples inside funnel -->
+  <ellipse cx="64" cy="44" rx="24" ry="5.5" fill="none" stroke="#FBBF24" stroke-width="2.6" opacity="0.9"/>
+  <ellipse cx="64" cy="58" rx="16" ry="4" fill="none" stroke="#F59E0B" stroke-width="2.4" opacity="0.8"/>
+  <!-- Single falling tar drip -->
+  <path d="M64 70 C64 70 72 80.5 72 85.5 C72 90 68.4 93.5 64 93.5 C59.6 93.5 56 90 56 85.5 C56 80.5 64 70 64 70 Z" fill="url(#amberGrad)"/>
+</svg>
