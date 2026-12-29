@@ -31,7 +31,7 @@ PitchTrap requires **Python 3.9+** and has **zero mandatory third-party dependen
 ## Install from Source
 
 ```bash
-git clone https://github.com/IsraTech-Software/pitchtrap.git
+git clone https://github.com/leolion3/pitchtrap.git
 cd pitchtrap
 pip install -e ".[all,dev]"
 ```

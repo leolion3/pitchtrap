@@ -57,10 +57,10 @@ dev = ["pytest>=8.0", "pytest-asyncio>=0.23", "httpx>=0.27", "ruff>=0.6", "mypy>
 docs = ["mkdocs>=1.6", "mkdocs-material>=9.5", "pymdown-extensions>=10.8"]
 
 [project.urls]
-Homepage = "https://github.com/IsraTech-Software/pitchtrap"
-Documentation = "https://isratech-software.github.io/pitchtrap/"
-Repository = "https://github.com/IsraTech-Software/pitchtrap"
-Issues = "https://github.com/IsraTech-Software/pitchtrap/issues"
+Homepage = "https://pitchtrap.com"
+Documentation = "https://pitchtrap.com"
+Repository = "https://github.com/leolion3/pitchtrap"
+Issues = "https://github.com/leolion3/pitchtrap/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

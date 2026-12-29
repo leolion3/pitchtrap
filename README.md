@@ -4,7 +4,10 @@
 
 <p align="center">
   <strong>Lure. Slow. Trace. Exhaust.</strong><br/>
-  Zero-dependency active HTTP deception &amp; defensive bot-tarpit middleware for <strong>FastAPI</strong> and <strong>Flask</strong>.
+  Zero-dependency active HTTP deception &amp; defensive bot-tarpit middleware for <strong>FastAPI</strong> and <strong>Flask</strong>.<br/>
+  <a href="https://pitchtrap.com">Documentation (pitchtrap.com)</a> ·
+  <a href="https://github.com/leolion3/pitchtrap">GitHub</a> ·
+  <a href="https://pypi.org/project/pitchtrap/">PyPI</a>
 </p>
 
 ---

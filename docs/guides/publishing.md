@@ -10,11 +10,11 @@ PyPI supports **Trusted Publishing (OIDC)** — GitHub proves its identity direc
 
 ### One-Time Setup
 
-1. Create your GitHub repository (e.g. `IsraTech-Software/pitchtrap`) and push `main`.
+1. Create your GitHub repository (`leolion3/pitchtrap`) and push `main`.
 2. In GitHub: **Settings → Environments → New environment** → create an environment named **`pypi`**.
 3. Log in to [pypi.org](https://pypi.org/manage/account/publishing/) → **Your Account → Publishing → Add a new pending publisher**:
-   - **PyPI Project Name:** `pitchtrap` *(or your final package name)*
-   - **Owner:** `IsraTech-Software` *(your GitHub org/username)*
+   - **PyPI Project Name:** `pitchtrap`
+   - **Owner:** `leolion3`
    - **Repository name:** `pitchtrap`
    - **Workflow name:** `publish.yml`
    - **Environment name:** `pypi`
@@ -43,13 +43,15 @@ GitHub Actions automatically:
 
 1. In GitHub: **Settings → Pages → Build and deployment → Source** → select **GitHub Actions**.
 2. Push to `main` (or run **Actions → Deploy Docs → Run workflow**).
-3. Your MkDocs Material site goes live automatically at `https://<org>.github.io/<repo>/`.
+3. Your MkDocs Material site goes live automatically at `https://pitchtrap.com` (via `docs/CNAME`).
 
-### Optional Custom Domain (e.g. `pitchtrap.com` or `docs.pitchtrap.com`)
+### Custom Domain (`pitchtrap.com`) DNS Setup
 
-1. Add a file `docs/CNAME` containing your domain (`pitchtrap.com`).
-2. Point your DNS (`CNAME` record to `<org>.github.io` or Cloudflare proxied `A` records for apex domain) and enable **Enforce HTTPS** in GitHub Pages settings.
-3. Update `site_url` in `mkdocs.yml` to match your custom domain.
+`docs/CNAME` is already configured for `pitchtrap.com`. Point your apex domain DNS to GitHub Pages:
+
+- **A records** (`@`): `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+- **CNAME record** (`www`): `leolion3.github.io`
+- Enable **Enforce HTTPS** in GitHub Repo → **Settings → Pages**.
 
 ---
 

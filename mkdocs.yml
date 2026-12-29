@@ -1,9 +1,9 @@
 site_name: PitchTrap
 site_description: Active HTTP Deception & Defensive Bot-Tarpit Framework for FastAPI and Flask.
 site_author: IsraTech e.K. (Leonard Haddad)
-site_url: https://isratech-software.github.io/pitchtrap/
-repo_url: https://github.com/IsraTech-Software/pitchtrap
-repo_name: IsraTech-Software/pitchtrap
+site_url: https://pitchtrap.com/
+repo_url: https://github.com/leolion3/pitchtrap
+repo_name: leolion3/pitchtrap
 
 theme:
   name: material
@@ -83,7 +83,7 @@ nav:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/IsraTech-Software/pitchtrap
+      link: https://github.com/leolion3/pitchtrap
     - icon: fontawesome/solid/globe
       link: https://isratech.software
 copyright: Copyright &copy; 2026 IsraTech e.K. — MIT License
