@@ -281,6 +281,29 @@ class PitchTrapEngine:
                 body=payload,
             )
 
+        # Trap 6 (Optional): Strict Route & Method Allowlist 403 block
+        if decision.trap_type == TrapType.BLOCKED_403:
+            body = self.config.allowlist.forbidden_body.encode("utf-8")
+            self._emit_trap_event(
+                TrapEvent(
+                    trap_type=TrapType.BLOCKED_403,
+                    client_ip=ctx.client_ip,
+                    path=ctx.normalized_path,
+                    user_agent=ctx.user_agent,
+                    virtual_bytes=len(body),
+                    wire_bytes=len(body),
+                    details={"method": ctx.method, "reason": decision.reason},
+                )
+            )
+            return PreparedResponse(
+                status_code=self.config.allowlist.forbidden_status,
+                headers=[
+                    ("Content-Type", self.config.allowlist.forbidden_content_type),
+                    ("Cache-Control", "no-store"),
+                ],
+                body=body,
+            )
+
         # Trap 5: AI Agent Deterrent
         if decision.trap_type == TrapType.AI_DETERRENT:
             path_lower = ctx.normalized_path.lower()

@@ -31,6 +31,7 @@ Unified entry point that automatically detects **FastAPI / Starlette** (ASGI) an
 - **`MazeConfig`** — Controls Trap 3 (`prefixes`, `decoy_paths`, `min_folders_per_page`, `max_folders_per_page`, `include_bomb_links`, `embed_ai_deterrent`, `decoy_brand_name`).
 - **`CanaryConfig`** — Controls Trap 4 (`key_prefix`, `aws_prefix`, `max_body_inspect_bytes`, `trip_response_mode`, `auto_escalate_ip`, `max_records`).
 - **`AIDeterrentConfig`** — Controls Trap 5 (`serve_llms_txt`, `serve_robots_txt`, `agent_user_agents`, `intercept_ai_agents_globally`, `profile`, `custom_directive`).
+- **`AllowlistConfig`** — Optional strict route & HTTP method allowlist (`enabled`, `allowed_routes`, `unmatched_action` = `"block_403" | "maze" | "drip"`, `forbidden_status`, `forbidden_body`, `forbidden_content_type`). Specific PitchTrap lures (canaries, `/.env`, bombs, `/llms.txt`) still take precedence before the catch-all triggers.
 - **`ReportConfig`** — Controls the optional HTTP report endpoint (`enabled`, `path`, `auth_token`).
 
 ---

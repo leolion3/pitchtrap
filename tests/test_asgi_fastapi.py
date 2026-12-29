@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Tuple
 
 from fastapi import FastAPI, Request
 
-from pitchtrap import PitchTrap, PitchTrapConfig, ReportConfig
+from pitchtrap import AllowlistConfig, PitchTrap, PitchTrapConfig, ReportConfig
 
 
 async def call_asgi(
@@ -168,6 +168,60 @@ class TestFastAPIIntegration(unittest.TestCase):
             self.assertGreaterEqual(rep["total_trapped_requests"], 5)
             self.assertEqual(rep["canaries_tripped"], 1)
             self.assertGreaterEqual(rep["virtual_bytes_streamed"], 2 * 1024 * 1024)
+
+        asyncio.run(_run())
+
+    def test_strict_route_allowlist_blocks_or_traps_unlisted_paths(self) -> None:
+        async def _run() -> None:
+            app_strict = FastAPI()
+            cfg = PitchTrapConfig.passive_canary(secret_key="allowlist-secret")
+            cfg.allowlist = AllowlistConfig(
+                enabled=True,
+                allowed_routes={
+                    "/api/ping": ("GET", "OPTIONS"),
+                    "/api/echo": ("POST", "OPTIONS"),
+                },
+                unmatched_action="block_403",
+                forbidden_body="Access Denied",
+            )
+            PitchTrap(app_strict, config=cfg)
+
+            @app_strict.get("/api/ping")
+            async def ping():
+                return {"ok": True}
+
+            # Allowed path + allowed method -> 200
+            st_ok, _, body_ok = await call_asgi(app_strict, "GET", "/api/ping")
+            self.assertEqual(st_ok, 200)
+            self.assertEqual(json.loads(body_ok), {"ok": True})
+
+            # Allowed path + disallowed method -> 403
+            st_method, _, body_method = await call_asgi(app_strict, "DELETE", "/api/ping")
+            self.assertEqual(st_method, 403)
+            self.assertEqual(body_method, b"Access Denied")
+
+            # Unknown / nonexistent path -> 403
+            st_403, _, body_403 = await call_asgi(app_strict, "GET", "/does-not-exist")
+            self.assertEqual(st_403, 403)
+            self.assertEqual(body_403, b"Access Denied")
+
+            # Specific traps (/.env) still take precedence over 403 block!
+            st_env, _, body_env = await call_asgi(app_strict, "GET", "/.env")
+            self.assertEqual(st_env, 200)
+            self.assertIn(b"INTERNAL_API_KEY=pt_live_", body_env)
+
+            # Maze catch-all mode routes nonexistent paths into the Infinite Maze
+            app_maze = FastAPI()
+            cfg_maze = PitchTrapConfig.passive_canary(secret_key="allowlist-maze")
+            cfg_maze.allowlist = AllowlistConfig(
+                enabled=True,
+                allowed_routes={"/api/ping": ("GET",)},
+                unmatched_action="maze",
+            )
+            PitchTrap(app_maze, config=cfg_maze)
+            st_m, _, body_m = await call_asgi(app_maze, "GET", "/random/nonexistent")
+            self.assertEqual(st_m, 200)
+            self.assertIn(b"Index of /random/nonexistent/", body_m)
 
         asyncio.run(_run())
 

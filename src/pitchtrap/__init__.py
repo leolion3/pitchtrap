@@ -2,6 +2,7 @@
 
 from .config import (
     AIDeterrentConfig,
+    AllowlistConfig,
     CanaryConfig,
     DripConfig,
     GIGABYTE,
@@ -42,6 +43,7 @@ __all__ = [
     "MazeConfig",
     "CanaryConfig",
     "AIDeterrentConfig",
+    "AllowlistConfig",
     "ReportConfig",
     "GIGABYTE",
     "TERABYTE",

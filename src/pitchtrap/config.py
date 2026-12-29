@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import secrets
 from dataclasses import dataclass, field
-from typing import Callable, List, Optional, Tuple
+from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 from .models import CanaryTripEvent, TrapEvent
 
@@ -203,6 +203,23 @@ class AIDeterrentConfig:
 
 
 @dataclass
+class AllowlistConfig:
+    """Strict route & HTTP method allowlist for blocking or trapping all unlisted paths."""
+
+    enabled: bool = False
+    #: Map of allowed path -> permitted HTTP methods, e.g. {"/api/submit": ("POST", "OPTIONS")}.
+    allowed_routes: Dict[str, Sequence[str]] = field(default_factory=dict)
+    #: Action for unlisted paths or disallowed methods: "block_403" | "maze" | "drip".
+    unmatched_action: str = "block_403"
+    #: HTTP status code when unmatched_action == "block_403".
+    forbidden_status: int = 403
+    #: Static response body when unmatched_action == "block_403".
+    forbidden_body: str = "Forbidden"
+    #: Content-Type header when unmatched_action == "block_403".
+    forbidden_content_type: str = "text/plain; charset=utf-8"
+
+
+@dataclass
 class ReportConfig:
     """Optional built-in HTTP endpoint for viewing live Tarpit Reports."""
 
@@ -223,6 +240,7 @@ class PitchTrapConfig:
     maze: MazeConfig = field(default_factory=MazeConfig)
     canary: CanaryConfig = field(default_factory=CanaryConfig)
     ai_deterrent: AIDeterrentConfig = field(default_factory=AIDeterrentConfig)
+    allowlist: AllowlistConfig = field(default_factory=AllowlistConfig)
     report: ReportConfig = field(default_factory=ReportConfig)
 
     #: IPs that are NEVER trapped (e.g. office VPN, internal health checks).

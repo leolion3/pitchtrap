@@ -94,6 +94,10 @@ class RequestClassifier:
         self._canary = canary_vault
         self._decoy_set = {p.lower() for p in config.maze.decoy_paths}
         self._bomb_set = {p.lower() for p in config.zip_bomb.trigger_paths}
+        self._allowed_routes = {
+            (p.rstrip("/").lower() or "/"): {m.upper() for m in methods}
+            for p, methods in config.allowlist.allowed_routes.items()
+        }
 
     def classify(self, ctx: RequestContext) -> TrapDecision:
         path = ctx.normalized_path
@@ -191,5 +195,30 @@ class RequestClassifier:
                 maze_depth=depth,
                 drip_enabled=self._cfg.drip.enabled and self._cfg.drip.drip_maze_responses,
             )
+
+        # 8. Strict Route & Method Allowlist catch-all for all unlisted / nonexistent paths
+        if self._cfg.allowlist.enabled:
+            norm = path_lower.rstrip("/") or "/"
+            allowed_methods = self._allowed_routes.get(norm)
+            if not allowed_methods or ctx.method.upper() not in allowed_methods:
+                action = self._cfg.allowlist.unmatched_action
+                if action == "maze":
+                    return TrapDecision(
+                        TrapType.MAZE,
+                        reason="unlisted_route_maze",
+                        maze_depth=max(1, _maze_depth(path, self._cfg.maze.prefixes)),
+                        drip_enabled=False,
+                    )
+                if action == "drip":
+                    return TrapDecision(
+                        TrapType.MAZE,
+                        reason="unlisted_route_drip",
+                        maze_depth=max(1, _maze_depth(path, self._cfg.maze.prefixes)),
+                        drip_enabled=self._cfg.drip.enabled,
+                    )
+                return TrapDecision(
+                    TrapType.BLOCKED_403,
+                    reason="unlisted_route_blocked",
+                )
 
         return TrapDecision(TrapType.PASSTHROUGH, reason="legitimate_route")

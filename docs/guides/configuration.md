@@ -58,6 +58,19 @@ config.canary.trip_response_mode = "drip"  # "drip" | "fake_401" | "maze"
 config.ai_deterrent.serve_llms_txt = True
 config.ai_deterrent.serve_robots_txt = True
 
+# Strict Route & Method Allowlist (blocks or mazes all unlisted/nonexistent paths)
+from pitchtrap import AllowlistConfig
+config.allowlist = AllowlistConfig(
+    enabled=True,
+    allowed_routes={
+        "/api/submit": ("POST", "OPTIONS"),
+        "/api/config": ("GET", "OPTIONS"),
+    },
+    unmatched_action="block_403",  # "block_403" | "maze" | "drip"
+    forbidden_status=403,
+    forbidden_body="Forbidden",
+)
+
 # Protected Tarpit Report Endpoint
 config.report = ReportConfig(
     enabled=True,

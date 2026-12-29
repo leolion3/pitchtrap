@@ -22,6 +22,7 @@ class TrapType(str, Enum):
     DECOY_FILE = "decoy_file"
     CANARY_TRIP = "canary_trip"
     AI_DETERRENT = "ai_deterrent"
+    BLOCKED_403 = "blocked_403"
     REPORT = "report"
 
 
