@@ -23,8 +23,11 @@ jobs:
           pip install -e ".[all,dev]"
       - name: Run test suite
         run: pytest -v
-      - name: Build documentation (strict)
+      - name: Verify wheel/sdist build & strict docs
         if: matrix.python-version == '3.12'
         run: |
+          pip install build twine
+          python -m build
+          twine check dist/*
           pip install -e ".[docs]"
           mkdocs build --strict

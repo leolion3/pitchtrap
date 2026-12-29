@@ -3,6 +3,10 @@ name: Deploy Docs
 on:
   push:
     branches: [main]
+    paths:
+      - "docs/**"
+      - "mkdocs.yml"
+      - ".github/workflows/docs.yml"
   workflow_dispatch:
 
 permissions:
@@ -22,13 +26,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
       - name: Install MkDocs Material
         run: |
           python -m pip install --upgrade pip
           pip install "mkdocs>=1.6" "mkdocs-material>=9.5" "pymdown-extensions>=10.8"
-      - name: Build site
+      - name: Build strict static site
         run: mkdocs build --strict --site-dir site
-      - uses: actions/upload-pages-artifact@v3
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
@@ -39,5 +46,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - id: deployment
+      - name: Deploy to GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4

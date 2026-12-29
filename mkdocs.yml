@@ -77,6 +77,7 @@ nav:
       - Configuration & Presets: guides/configuration.md
       - Safety, Guardrails & Ethics: guides/safety-and-ethics.md
       - Tarpit Reports & Telemetry: guides/tarpit-reports.md
+      - Publishing & Release: guides/publishing.md
   - API Reference: reference/api.md
 
 extra:
