@@ -55,7 +55,20 @@ GitHub Actions automatically:
 
 ---
 
-## 3. Local Manual Build & Inspection
+## 3. Deploy the Serverless Live Demo (`demo.pitchtrap.com`) on Cloudflare Workers
+
+The `cloudflare-demo/` directory contains a zero-dependency **Cloudflare Worker** preconfigured for `demo.pitchtrap.com` (`cloudflare-demo/wrangler.toml`).
+
+### Zero-Token Setup via Cloudflare Dashboard (Recommended)
+
+1. In the **Cloudflare Dashboard → Workers & Pages → Create → Import a repository**, select **`leolion3/pitchtrap`**.
+2. Set **Root directory** to `cloudflare-demo` and **Deploy command** to `npx wrangler deploy`.
+3. Cloudflare automatically provisions HTTPS for `demo.pitchtrap.com` (via `routes` in `wrangler.toml`) and redeploys on every push to `main`.
+4. *(Optional)* To persist canary attribution and counters globally across Cloudflare edge PoPs, create a KV namespace (`npx wrangler kv namespace create PITCHTRAP_KV`) and bind it as `PITCHTRAP_KV` in Worker settings.
+
+---
+
+## 4. Local Manual Build & Inspection
 
 ```bash
 # Verify package bundle locally

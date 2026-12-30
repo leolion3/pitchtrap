@@ -1,0 +1,11 @@
+{
+  "name": "pitchtrap-demo-worker",
+  "version": "0.1.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node test_worker.mjs"
+  }
+}

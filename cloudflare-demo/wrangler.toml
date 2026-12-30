@@ -1,0 +1,18 @@
+name = "pitchtrap-demo"
+main = "src/worker.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+routes = [
+  { pattern = "demo.pitchtrap.com", custom_domain = true }
+]
+
+[vars]
+PITCHTRAP_DEMO_BRAND = "PitchTrap Live Honeypot"
+
+# Optional: persist canary attribution & live stats globally across Cloudflare edge PoPs.
+# Run: npx wrangler kv namespace create PITCHTRAP_KV
+# Then uncomment and paste your namespace ID:
+# [[kv_namespaces]]
+# binding = "PITCHTRAP_KV"
+# id = "<your-kv-namespace-id>"
