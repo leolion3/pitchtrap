@@ -4,9 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pitchtrap"
-version = "0.1.0"
+version = "0.1.1"
 description = "Active HTTP deception & defensive bot-tarpit middleware for FastAPI and Flask — streaming decompression bombs, byte-by-byte drip tarpits, deterministic infinite mazes, live canary credentials, and AI agent deterrents."
-readme = "README.md"
+readme = { file = "README.md", content-type = "text/markdown" }
 license = { text = "MIT" }
 requires-python = ">=3.10"
 authors = [

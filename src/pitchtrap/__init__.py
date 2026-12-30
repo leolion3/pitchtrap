@@ -32,7 +32,7 @@ from .models import (
 from .reporting import format_bytes, format_duration, format_markdown_report
 from .storage import BaseStore, MemoryStore, SQLiteStore
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = [
     "__version__",
