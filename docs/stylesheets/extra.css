@@ -1,70 +1,123 @@
-/* PitchTrap Obsidian & Molten Amber Theme Overrides */
+/* PitchTrap Glassmorphic Obsidian + Molten Amber + Tailwind + Google Fonts Theme */
 
-[data-md-color-scheme="slate"] {
-  --md-default-bg-color: #0b0e14;
-  --md-default-bg-color--light: #111622;
-  --md-code-bg-color: #131926;
-  --md-primary-fg-color: #090c11;
-  --md-accent-fg-color: #f59e0b;
-  --md-typeset-a-color: #fbbf24;
+:root {
+  --md-text-font: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --md-code-font: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+[data-md-color-scheme="slate"] {
+  --md-default-bg-color: #06080d;
+  --md-default-bg-color--light: #0b0f19;
+  --md-default-fg-color: #e2e8f0;
+  --md-default-fg-color--light: #94a3b8;
+  --md-code-bg-color: #0d1320;
+  --md-code-fg-color: #e2e8f0;
+  --md-primary-fg-color: #06080d;
+  --md-accent-fg-color: #f59e0b;
+  --md-typeset-a-color: #fbbf24;
+  --md-admonition-bg-color: rgba(15, 23, 42, 0.72);
+}
+
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #0b0f19;
+  --md-accent-fg-color: #d97706;
+  --md-typeset-a-color: #b45309;
+}
+
+/* Ambient architectural grid + radial glow on dark mode */
+[data-md-color-scheme="slate"] body {
+  background-color: #06080d;
+  background-image:
+    radial-gradient(ellipse 65% 45% at 15% -10%, rgba(245, 158, 11, 0.10), transparent 60%),
+    radial-gradient(ellipse 55% 40% at 88% 5%, rgba(220, 38, 38, 0.08), transparent 60%),
+    radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px;
+  background-attachment: fixed;
+}
+
+/* Display font for headings */
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3,
+.md-header__title {
+  font-family: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* Frosted Glass Sticky Header & Tabs */
 .md-header {
-  border-bottom: 1px solid rgba(245, 158, 11, 0.22);
+  background: rgba(6, 8, 13, 0.74) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.18);
+  box-shadow: 0 8px 30px -12px rgba(0, 0, 0, 0.55);
 }
 
 .md-tabs {
-  background-color: #0e131d;
-  border-bottom: 1px solid rgba(245, 158, 11, 0.14);
+  background: rgba(11, 15, 25, 0.72) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-.pt-hero {
-  border-radius: 14px;
+.md-tabs__link--active,
+.md-tabs__link:hover {
+  color: #fbbf24 !important;
+}
+
+/* Elevated Code Blocks & Tables */
+.md-typeset pre > code {
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.md-typeset table:not([class]) {
+  border-radius: 12px;
   overflow: hidden;
-  margin-bottom: 1.5rem;
-  border: 1px solid rgba(245, 158, 11, 0.25);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(11, 15, 25, 0.55);
 }
 
-.pt-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 1rem;
-  margin: 1.5rem 0;
+[data-md-color-scheme="default"] .md-typeset table:not([class]) {
+  background: #ffffff;
 }
 
-.pt-card {
-  background: rgba(17, 24, 39, 0.72);
-  border: 1px solid rgba(245, 158, 11, 0.22);
-  border-top: 3px solid #f59e0b;
-  border-radius: 10px;
-  padding: 1.1rem 1.2rem;
-}
-
-[data-md-color-scheme="default"] .pt-card {
-  background: #f8fafc;
-  border-color: #e2e8f0;
-  border-top-color: #d97706;
-}
-
-.pt-card h3 {
-  margin-top: 0 !important;
-  font-size: 0.98rem;
-  letter-spacing: 0.02em;
-}
-
-.pt-badge {
-  display: inline-block;
-  font-family: "JetBrains Mono", monospace;
+.md-typeset table:not([class]) th {
+  font-family: "Space Grotesk", sans-serif;
+  text-transform: uppercase;
   font-size: 0.72rem;
-  font-weight: 700;
-  padding: 0.18rem 0.55rem;
-  border-radius: 999px;
-  background: rgba(245, 158, 11, 0.16);
+  letter-spacing: 0.06em;
+  background: rgba(245, 158, 11, 0.10);
   color: #fbbf24;
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  margin-bottom: 0.5rem;
 }
 
-[data-md-color-scheme="default"] .pt-badge {
-  color: #b45309;
+[data-md-color-scheme="default"] .md-typeset table:not([class]) th {
+  color: #92400e;
+}
+
+/* Light mode adjustments for landing cards */
+[data-md-color-scheme="default"] .pt-landing section {
+  background: #0b0f19;
+  color: #e2e8f0;
+}
+
+/* Hide sidebars on home landing template so hero breathes full-width */
+.pt-landing {
+  max-width: 100%;
+}
+
+/* Custom Sleek Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 158, 11, 0.6);
 }

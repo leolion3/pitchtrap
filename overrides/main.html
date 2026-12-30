@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+  {{ super() }}
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      corePlugins: { preflight: false },
+      darkMode: ['selector', '[data-md-color-scheme="slate"]'],
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              950: '#06080d',
+              900: '#0b0f19',
+              800: '#121826',
+            },
+            ambertrap: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="PitchTrap" />
+  <meta property="og:title" content="{% if page and page.title %}{{ page.title }} — PitchTrap{% else %}PitchTrap — Active HTTP Deception &amp; Bot-Tarpit Framework{% endif %}" />
+  <meta property="og:description" content="Zero-dependency active HTTP deception &amp; defensive bot-tarpit middleware for FastAPI and Flask." />
+  <meta property="og:url" content="{{ page.canonical_url if page and page.canonical_url else config.site_url }}" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "PitchTrap",
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "Cross-platform",
+    "programmingLanguage": "Python",
+    "url": "https://pitchtrap.com",
+    "codeRepository": "https://github.com/leolion3/pitchtrap",
+    "license": "https://opensource.org/licenses/MIT",
+    "description": "Zero-dependency active HTTP deception and defensive bot-tarpit middleware for FastAPI and Flask."
+  }
+  </script>
+{% endblock %}
