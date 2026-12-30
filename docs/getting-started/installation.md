@@ -1,6 +1,6 @@
 # Installation
 
-PitchTrap requires **Python 3.9+** and has **zero mandatory third-party dependencies** — the entire core engine (streaming gzip/ZIP64 bomb, drip tarpit, HMAC maze, canary vault, SQLite store, and ASGI/WSGI middlewares) runs on the Python standard library alone.
+PitchTrap requires **Python 3.10+** and has **zero mandatory third-party dependencies** — the entire core engine (streaming gzip/ZIP64 bomb, drip tarpit, HMAC maze, canary vault, SQLite store, and ASGI/WSGI middlewares) runs on the Python standard library alone.
 
 ## Install from PyPI
 

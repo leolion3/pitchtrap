@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Active HTTP deception & defensive bot-tarpit middleware for FastAPI and Flask — streaming decompression bombs, byte-by-byte drip tarpits, deterministic infinite mazes, live canary credentials, and AI agent deterrents."
 readme = "README.md"
 license = { text = "MIT" }
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 authors = [
     { name = "Leonard Haddad", email = "haddad@isratech.software" },
 ]
@@ -36,7 +36,6 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -70,7 +69,7 @@ pitchtrap = ["py.typed"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py39"
+target-version = "py310"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

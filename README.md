@@ -38,7 +38,7 @@ Automated vulnerability scanners, credential harvesters, and rogue AI scrapers p
 pip install pitchtrap
 ```
 
-Zero required dependencies for the core library (Python 3.9+ stdlib only). Optional extras: `pip install "pitchtrap[fastapi]"` or `pip install "pitchtrap[flask]"`.
+Zero required dependencies for the core library (Python 3.10+ stdlib only). Optional extras: `pip install "pitchtrap[fastapi]"` or `pip install "pitchtrap[flask]"`.
 
 ### FastAPI
 
