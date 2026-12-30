@@ -1,30 +1,48 @@
----
-template: home.html
-hide:
-  - navigation
-  - toc
-title: Active HTTP Deception & Bot-Tarpit Framework
+# PitchTrap
+
+**PitchTrap** is a zero-dependency Python active HTTP deception and defensive bot-tarpit library for **FastAPI** (ASGI) and **Flask** (WSGI).
+
+Instead of answering malicious vulnerability scanners (`/.env`, `/.git/config`, `/wp-admin`, `/backup.sql.gz`, `/.aws/credentials`) with an instant `403` or `404`, PitchTrap injects into your app during initialization and routes hostile probes into five strictly **inbound-only** defensive mechanisms while leaving legitimate routes untouched.
+
+```bash
+pip install pitchtrap
+```
+
 ---
 
-## How PitchTrap Routes Traffic
+## Overview of the Five Traps
+
+| # | Mechanism | Purpose | Deep Dive |
+|---|---|---|---|
+| **1** | **Streaming Decompression Bomb** | Streams valid RFC-1952 `gzip` or PKWARE `ZIP64` zero-blocks (~1,000:1 expansion, up to 1 PB) in constant `< 64 KB` RAM with concurrency caps. | [Zip Bomb](traps/zip-bomb.md) |
+| **2** | **The Drip Tarpit** | Responds immediately and emits 1 byte per tick with exponential slowdown per depth and repeat visit so scanner read timeouts reset continuously. | [The Drip](traps/drip-tarpit.md) |
+| **3** | **Infinite Maze & Decoys** | Stateless HMAC-seeded infinite directory tree plus 10 realistic decoy file formats (`.env`, `.aws/credentials`, `.git/config`, `secrets.json`, `id_rsa`). | [Infinite Maze](traps/infinite-maze.md) |
+| **4** | **Live Canary Credentials** | Embeds HMAC-signed honey-keys (`pt_live_...`, `AKIA...`, JWTs, Stripe-style keys) in decoys and attributes the harvesting IP the instant a stolen key returns to any route. | [Canary Keys](traps/canary-keys.md) |
+| **5** | **AI Agent Deterrent** | Serves operator halt directives via `/llms.txt`, optional `/robots.txt` honeypots, and embedded maze instructions for autonomous LLM crawlers. | [AI Deterrent](traps/ai-deterrent.md) |
+
+Additional controls include **Strict Route & Method Allowlisting** (`AllowlistConfig`), **Tiered Severity-Based Chaining** (`PitchTrapConfig.tiered()`), and built-in **Tarpit Reports** (`trap.report()` / `trap.format_report()`).
+
+---
+
+## Request Flow
 
 ```mermaid
 flowchart LR
     REQ["Incoming HTTP Request"] --> CLS{"PitchTrap Classifier"}
     CLS -- "Legitimate Route" --> APP["Your FastAPI / Flask App"]
-    CLS -- "Archive Probe (.sql.gz / .zip)" --> T1["01 · Streaming Zip Bomb<br/>O(1) RAM · up to 1 PB"]
-    CLS -- "Admin / API Enum / Maze" --> T3["03 · Infinite Maze<br/>HMAC Deterministic Tree"]
-    T3 --> T2["02 · The Drip Tarpit<br/>1 Byte/Tick · Progressive Delay"]
+    CLS -- "Archive Probe (.sql.gz / .zip)" --> T1["1. Streaming Zip Bomb"]
+    CLS -- "Admin / API Enum / Maze" --> T3["3. Infinite Maze"]
+    T3 --> T2["2. Slow Drip Tarpit"]
     CLS -- "/.env · /.aws · /.git" --> DEC["Decoy Secrets File"]
-    DEC -- "Embeds Live Signed Keys" --> T4A["Canary Vault (Memory / SQLite)"]
-    CLS -- "Stolen Key Returned (Any Route)" --> T4B["04 · Canary Trip!<br/>Cross-IP Attribution + Alert"]
+    DEC -- "Signed Keys" --> T4A["Canary Vault"]
+    CLS -- "Stolen Key Returned" --> T4B["4. Canary Trip + Alert"]
     T4B --> T2
-    CLS -- "/llms.txt · AI Agent" --> T5["05 · AI Agent Deterrent<br/>Operator Halt Directive"]
+    CLS -- "/llms.txt · AI Crawler" --> T5["5. AI Agent Deterrent"]
 ```
 
 ---
 
-## One-Line Initialization
+## Quickstart
 
 === "FastAPI (ASGI)"
 
@@ -41,7 +59,7 @@ flowchart LR
 
     @trap.on_canary_trip
     def alert(event):
-        print(f"CANARY TRIPPED by {event.attacker_ip} (stolen by {event.canary.source_ip})")
+        print(f"Canary tripped by {event.attacker_ip} (harvested by {event.canary.source_ip})")
 
     @app.get("/")
     async def root():
@@ -63,14 +81,14 @@ flowchart LR
 
     @trap.on_canary_trip
     def alert(event):
-        print(f"CANARY TRIPPED by {event.attacker_ip} (stolen by {event.canary.source_ip})")
+        print(f"Canary tripped by {event.attacker_ip} (harvested by {event.canary.source_ip})")
 
     @app.route("/")
     def root():
         return {"status": "online"}
     ```
 
-=== "Tiered Severity Chaining"
+=== "Tiered Allowlist Mode"
 
     ```python
     from fastapi import FastAPI
@@ -86,5 +104,5 @@ flowchart LR
     trap = PitchTrap(app, config=cfg)
     ```
 
-!!! tip "Strictly Inbound-Only"
-    Every defense in PitchTrap runs exclusively inside your application process and **only answers HTTP requests sent directly to your server**. Nothing is ever sent out toward attackers.
+!!! note "Strictly Inbound-Only"
+    Every defense in PitchTrap runs exclusively inside your server process and only responds to incoming HTTP requests. Nothing is ever transmitted outbound to external hosts.
