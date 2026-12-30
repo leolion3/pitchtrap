@@ -131,6 +131,29 @@
   border: 1px solid rgba(145, 152, 161, 0.2);
 }
 
+/* Embedded Live Demo iframe container */
+.pt-demo-frame {
+  width: 100%;
+  margin: 1.25rem 0;
+  border: 1px solid rgba(145, 152, 161, 0.28);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0d1117;
+}
+
+.pt-demo-frame iframe {
+  display: block;
+  width: 100%;
+  height: 760px;
+  border: 0;
+}
+
+@media screen and (max-width: 44.9375em) {
+  .pt-demo-frame iframe {
+    height: 980px;
+  }
+}
+
 /* Mobile ergonomics */
 @media screen and (max-width: 44.9375em) {
   .md-typeset {

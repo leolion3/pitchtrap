@@ -1,6 +1,8 @@
+![PitchTrap — Active HTTP Deception & Defensive Bot-Tarpit for FastAPI & Flask](assets/banner.png)
+
 # PitchTrap
 
-**PitchTrap** is a zero-dependency Python active HTTP deception and defensive bot-tarpit library for **FastAPI** (ASGI) and **Flask** (WSGI).
+**PitchTrap** is a zero-dependency Python active HTTP deception and defensive bot-tarpit library for **FastAPI** (ASGI) and **Flask** (WSGI). Try the **[Live Interactive Sandbox](live-demo.md)** to test every trap in real time.
 
 Instead of answering malicious vulnerability scanners (`/.env`, `/.git/config`, `/wp-admin`, `/backup.sql.gz`, `/.aws/credentials`) with an instant `403` or `404`, PitchTrap injects into your app during initialization and routes hostile probes into five strictly **inbound-only** defensive mechanisms while leaving legitimate routes untouched.
 
