@@ -5,14 +5,20 @@ PitchTrap wraps Flask's `app.wsgi_app` cleanly during initialization — support
 ## 1. Direct Initialization
 
 ```python
+import os
+
 from flask import Flask, jsonify, request
 from pitchtrap import PitchTrap, PitchTrapConfig, ReportConfig
 
 app = Flask(__name__)
 
-config = PitchTrapConfig.balanced(secret_key="replace-with-env-secret")
+config = PitchTrapConfig.balanced(secret_key=os.environ.get("PITCHTRAP_SECRET"))
 config.drip.max_concurrent_connections = 32  # Keep below your WSGI worker thread pool!
-config.report = ReportConfig(enabled=True, auth_token="my-admin-report-token")
+if os.environ.get("PITCHTRAP_REPORT_TOKEN"):
+    config.report = ReportConfig(
+        enabled=True,
+        auth_token=os.environ["PITCHTRAP_REPORT_TOKEN"],
+    )
 
 trap = PitchTrap(app, config=config)
 

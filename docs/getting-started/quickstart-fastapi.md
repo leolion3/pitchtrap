@@ -5,15 +5,21 @@ FastAPI runs on **ASGI**, making it the ideal runtime for PitchTrap: a single as
 ## 1. Initialize PitchTrap on Your App
 
 ```python
+import os
+
 from fastapi import FastAPI
 from pydantic import BaseModel
 from pitchtrap import PitchTrap, PitchTrapConfig, ReportConfig
 
 app = FastAPI(title="My Trading API")
 
-config = PitchTrapConfig.balanced(secret_key="replace-with-env-secret")
+config = PitchTrapConfig.balanced(secret_key=os.environ.get("PITCHTRAP_SECRET"))
 config.sqlite_path = "./pitchtrap.db"  # Persist canary attribution across restarts
-config.report = ReportConfig(enabled=True, auth_token="my-admin-report-token")
+if os.environ.get("PITCHTRAP_REPORT_TOKEN"):
+    config.report = ReportConfig(
+        enabled=True,
+        auth_token=os.environ["PITCHTRAP_REPORT_TOKEN"],
+    )
 
 trap = PitchTrap(app, config=config)
 
@@ -79,7 +85,7 @@ curl http://127.0.0.1:8000/_trap/vault/2026/
 # 5. Trap 5: Inspect the AI agent directive
 curl http://127.0.0.1:8000/llms.txt
 
-# 6. Read your live Tarpit Report
-curl -H "Authorization: Bearer demo-secret-token" \
+# 6. Read your live Tarpit Report (when PITCHTRAP_REPORT_TOKEN is set)
+curl -H "Authorization: Bearer $PITCHTRAP_REPORT_TOKEN" \
   "http://127.0.0.1:8000/_pitchtrap/report?format=markdown"
 ```

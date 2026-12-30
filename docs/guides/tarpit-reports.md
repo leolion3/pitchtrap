@@ -34,13 +34,14 @@ print(trap.format_report())
 Enable `ReportConfig` to inspect live JSON or Markdown reports over HTTP:
 
 ```python
+import os
 from pitchtrap import PitchTrapConfig, ReportConfig
 
 config = PitchTrapConfig.balanced()
 config.report = ReportConfig(
     enabled=True,
     path="/_pitchtrap/report",
-    auth_token="super-secret-admin-token",
+    auth_token=os.environ["PITCHTRAP_REPORT_TOKEN"],
 )
 ```
 
@@ -48,10 +49,10 @@ Fetch JSON (default) or Markdown:
 
 ```bash
 # JSON
-curl -H "Authorization: Bearer super-secret-admin-token" \
+curl -H "Authorization: Bearer $PITCHTRAP_REPORT_TOKEN" \
   https://your-domain.com/_pitchtrap/report
 
 # Markdown
-curl -H "X-PitchTrap-Token: super-secret-admin-token" \
+curl -H "X-PitchTrap-Token: $PITCHTRAP_REPORT_TOKEN" \
   "https://your-domain.com/_pitchtrap/report?format=markdown"
 ```

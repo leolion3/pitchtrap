@@ -1,15 +1,23 @@
-"""Runnable FastAPI demo showcasing all 5 PitchTrap defenses."""
+"""Runnable FastAPI example showcasing PitchTrap with environment-driven secrets."""
+
+import os
 
 from fastapi import FastAPI
 from pydantic import BaseModel
 
 from pitchtrap import PitchTrap, PitchTrapConfig, ReportConfig
 
-app = FastAPI(title="PitchTrap FastAPI Demo")
+app = FastAPI(title="PitchTrap FastAPI Example")
 
-config = PitchTrapConfig.balanced()
-config.report = ReportConfig(enabled=True, auth_token="demo-secret-token")
+config = PitchTrapConfig.balanced(
+    secret_key=os.environ.get("PITCHTRAP_SECRET") or None,
+)
+config.sqlite_path = os.environ.get("PITCHTRAP_DB_PATH") or None
 config.ai_deterrent.serve_robots_txt = True
+
+report_token = os.environ.get("PITCHTRAP_REPORT_TOKEN")
+if report_token:
+    config.report = ReportConfig(enabled=True, auth_token=report_token)
 
 trap = PitchTrap(app, config=config)
 
@@ -33,13 +41,12 @@ class OrderPayload(BaseModel):
 async def index():
     return {
         "status": "online",
-        "service": "trading-platform",
-        "hint": "Try probing /.env, /_trap/, /backup.sql.gz, or /llms.txt",
+        "service": "pitchtrap-fastapi-example",
     }
 
 
 @app.post("/api/v1/orders")
 async def create_order(order: OrderPayload):
-    # If an attacker sends a stolen canary key in Authorization, X-API-Key,
-    # query string, or JSON body, PitchTrap intercepts & attributes them BEFORE this runs!
+    # Legitimate JSON bodies pass through untouched.
+    # Returning stolen canary keys are intercepted & attributed before reaching this handler.
     return {"accepted": True, "symbol": order.symbol, "qty": order.qty}
